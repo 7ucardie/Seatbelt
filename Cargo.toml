@@ -1,0 +1,24 @@
+[package]
+name = "patina-seatbelt"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Is this Mac's own protection on, and what is open? FileVault, the firewall, Gatekeeper, sharing and remote login as plain facts"
+license = "MIT"
+keywords = ["macos", "security", "filevault", "firewall", "audit"]
+categories = ["command-line-utilities", "os::macos-apis"]
+repository = "https://github.com/7ucardie/Seatbelt"
+# Not on crates.io yet: the name there cannot be taken back, so it waits for the first release.
+publish = false
+
+# The crate is patina-seatbelt, as the suite's others are; the library and the program keep their names.
+[lib]
+name = "seatbelt"
+
+[[bin]]
+name = "seatbelt-cli"
+path = "src/bin/seatbelt-cli.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
