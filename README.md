@@ -4,8 +4,26 @@ Is this Mac's own protection on, and what is open? Most Macs run no security pro
 its own protections and its own ways in, and nobody sees in one place which are on. Seatbelt asks
 macOS's own tools and says what they answered: a list of facts, each with what it means. Never a score.
 
-Part of the [Patina](https://github.com/7ucardie/Patina) suite. Rust, for macOS. For now a command
-line; the window and the place in Patina come later ([docs/DESIGN.md](docs/DESIGN.md)).
+Part of the [Patina](https://github.com/7ucardie/Patina) suite: a section of its window, a window of its
+own (`seatbelt`) and a command line (`seatbelt-cli`). Rust and egui, for macOS. The design is in
+[docs/DESIGN.md](docs/DESIGN.md).
+
+## The window
+
+The facts under three headings (Protection, Ways in, Accounts), each with its state in words and what
+that means. Search filters them; Look Again (⌘R) asks macOS again. Select a fact for where it is changed
+and what you can do with it, also in the Fact menu:
+
+| On | Action | Does |
+| --- | --- | --- |
+| a setting | Open System Settings | brings System Settings to the front; the fact names the way there. Seatbelt changes nothing |
+| Remote Login, Screen Sharing or File Sharing that is on | Show in Relay | Relay, searching for connections on its port |
+| a remote-control app that is installed | Show … in Ignition, Show … in Relay | whether it starts by itself, and who it talks to |
+| any fact | Copy | the fact, its state and the sentence |
+
+On its own, Seatbelt says what to search for in Ignition or Relay instead of opening it.
+
+## The command line
 
 ```
 $ seatbelt-cli
@@ -36,6 +54,8 @@ System Settings it is changed.
 cargo install --git https://github.com/7ucardie/Seatbelt
 ```
 
+That gives both `seatbelt` and `seatbelt-cli`.
+
 ## What it asks
 
 All as the user who runs it, with no administrator's password.
@@ -63,7 +83,7 @@ All as the user who runs it, with no administrator's password.
 
 ## Not yet
 
-Remote Management and AirDrop; the links to Relay, Redline and Ignition; a window; a release.
+Remote Management and AirDrop; Inspect in Redline for a remote-control app that is running.
 
 ## License
 

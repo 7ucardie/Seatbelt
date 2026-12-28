@@ -1,7 +1,5 @@
 //! `seatbelt-cli`: the facts as a table, or as JSON with `--json`. It only reads.
 
-use std::process::Command;
-
 const HELP: &str = "seatbelt-cli: is this Mac's own protection on, and what is open?
 Usage: seatbelt-cli [--json]
   (nothing)        the facts as a table: on, off or ? and what that means
@@ -10,13 +8,6 @@ Usage: seatbelt-cli [--json]
   -V, --version    the version
 It asks macOS's own tools as you, changes nothing and reaches no network. What it could
 not read is shown as ?, never as safe.";
-
-fn ask(tool: &str, args: &[&str]) -> Option<String> {
-    let out = Command::new(tool).args(args).output().ok()?;
-    let mut said = String::from_utf8_lossy(&out.stdout).into_owned();
-    said.push_str(&String::from_utf8_lossy(&out.stderr));
-    Some(said)
-}
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -30,13 +21,7 @@ fn main() {
             std::process::exit(2);
         }
     };
-    let apps: Vec<String> = std::fs::read_dir("/Applications")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .collect();
-    let facts = seatbelt::facts(&ask, &apps);
+    let facts = seatbelt::facts(&seatbelt::run_tool, &seatbelt::installed_apps());
     if json {
         println!(
             "{}",
