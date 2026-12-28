@@ -1,0 +1,143 @@
+name: Release
+
+# Makes the release for a tag like v0.2.0: what it is built from (SBOM, CBOM) with SHA256SUMS. The tag must
+# match the version in Cargo.toml. A tag with a hyphen (v0.2.0-rc.1) makes a pre-release. There is no
+# program in it: Seatbelt comes inside Patina, and from crates.io, which Patina's Publish apps fills from
+# this release.
+on:
+  push:
+    tags: ["v*"]
+  # From GitHub's Actions tab, on a phone too: the tag is made on main when the release is published.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Leave empty for the version in Cargo.toml"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # A release started from main after a green merge does not wait for CI on a second Mac: this commit's
+  # CI already passed. A pushed tag on a commit CI never saw still runs it.
+  tested:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      green: ${{ steps.look.outputs.tested }}
+    steps:
+      - id: look
+        uses: 7ucardie/Patina/.github/actions/mac@1fdd856af359bfa9ff5d042a85f15dae7c43dbcd7823777593a337003d287da7 # main
+
+  ci:
+    needs: tested
+    if: needs.tested.outputs.green != 'true'
+    uses: ./.github/workflows/ci.yml
+
+  create:
+    needs: [tested, ci]
+    # Success by name: a job that got no Mac is cancelled, and failure() does not count that.
+    if: ${{ !cancelled() && needs.tested.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.ci.result) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag names the version in Cargo.toml
+        id: tag
+        env:
+          TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run the release from main."
+            exit 1
+          fi
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          TAG="${TAG:-v$version}"
+          [ "${TAG#v}" = "$version" ] || {
+            echo "::error::Tag $TAG does not match version $version in Cargo.toml."
+            exit 1
+          }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Draft release
+        run: |
+          set -euo pipefail
+          existing="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [ "$existing" = true ]; then
+            echo "Resuming the draft release for $TAG"
+            exit 0
+          elif [ -n "$existing" ]; then
+            echo "::error::Release $TAG is already published; refusing to overwrite its files."
+            exit 1
+          fi
+          pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
+          notes="Seatbelt is part of Patina. On its own: cargo install patina-seatbelt."
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --notes "$notes" --draft $pre
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+
+  bom:
+    needs: create
+    if: ${{ !cancelled() && needs.create.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.create.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: 7ucardie/Patina/.github/actions/bom@13aa3dfe9a03fc42615fc7c6ce81820b5ef5313d52ee6e33fee6ad7fb1d15088 # main
+      - name: Upload
+        run: |
+          set -euo pipefail
+          [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] || {
+            echo "::error::Release $TAG is no longer a draft; refusing to change its files."
+            exit 1
+          }
+          v="$TAG"; v="${v#v}"
+          for f in sbom cbom sbom-1.6; do cp "bom/$f.cdx.json" "seatbelt-$v.$f.cdx.json"; done
+          gh release upload "$TAG" seatbelt-*.cdx.json --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: [create, bom]
+    if: ${{ !cancelled() && needs.create.result == 'success' && needs.bom.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # the attestation is signed with this run's identity
+      attestations: write
+    env:
+      TAG: ${{ needs.create.outputs.tag }}
+    steps:
+      - name: SHA256SUMS for every release file
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'seatbelt-*' --dir assets
+          cd assets && sha256sum seatbelt-* > SHA256SUMS && cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Anyone can check that a file came from this workflow and commit: gh attestation verify <file> -R <repo>.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
+      - run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+        env:
+          GH_TOKEN: ${{ github.token }}

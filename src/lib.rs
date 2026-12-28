@@ -1,5 +1,14 @@
 //! Seatbelt: is this Mac's own protection on, and what is open? It asks macOS's own tools, as
-//! the user, and says what they answered: a list of facts, never a score. It only reads.
+//! the user, and says what they answered: a list of facts, never a score. It only reads. `App` is
+//! its window, on its own (`run`) or as a section of Patina (`App::embedded`).
+
+mod gui;
+pub mod menu;
+/// The rest of the Patina suite, as the window on its own shows it; the same file in every app.
+pub mod suite;
+
+pub use gui::{App, Link, run};
+pub use menu::{Menu, MenuItem};
 
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -28,6 +37,24 @@ pub struct Fact {
 /// Runs a tool and gives what it printed, whatever its exit code; None when it could not be
 /// started. A function so the whole list can be tested on what a Mac really answered.
 pub type Ask<'a> = &'a dyn Fn(&str, &[&str]) -> Option<String>;
+
+/// Runs one of macOS's tools as the user: the `Ask` of a real Mac.
+pub fn run_tool(tool: &str, args: &[&str]) -> Option<String> {
+    let out = std::process::Command::new(tool).args(args).output().ok()?;
+    let mut said = String::from_utf8_lossy(&out.stdout).into_owned();
+    said.push_str(&String::from_utf8_lossy(&out.stderr));
+    Some(said)
+}
+
+/// The names in /Applications.
+pub fn installed_apps() -> Vec<String> {
+    std::fs::read_dir("/Applications")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect()
+}
 
 const FIREWALL: &str = "/usr/libexec/ApplicationFirewall/socketfilterfw";
 const UPDATES: &str = "/Library/Preferences/com.apple.SoftwareUpdate";

@@ -47,8 +47,8 @@ jobs:
       # On a Mac the parsers meet a real answer on every change; on Linux it shows what "not a Mac" gives.
       - name: What it says about this machine
         run: |
-          cargo run --quiet --locked
-          cargo run --quiet --locked -- --json | python3 -c 'import sys,json; print(len(json.load(sys.stdin)), "entries")'
+          cargo run --quiet --locked --bin seatbelt-cli
+          cargo run --quiet --locked --bin seatbelt-cli -- --json | python3 -c 'import sys,json; print(len(json.load(sys.stdin)), "entries")'
 
   # What a build is made of and the cryptography it brings, as CycloneDX: Patina's action.
   bom:

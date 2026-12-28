@@ -1,7 +1,8 @@
 # Seatbelt
 
 Is this Mac's own protection on, and what is open: Rust (edition 2024), for macOS, part of the
-[Patina](https://github.com/7ucardie/Patina) suite. A library and `seatbelt-cli`; no window yet.
+[Patina](https://github.com/7ucardie/Patina) suite. A library with a window (`seatbelt`, and
+`App::embedded` for Patina) and `seatbelt-cli`.
 The design and what comes next are in docs/DESIGN.md.
 
 ## Checks
@@ -32,6 +33,15 @@ macOS and Linux and runs the command line once on each.
   without a Mac.
 - The ids of the facts and the three states are what other tools read from `--json`: add, never
   rename.
-- Not on crates.io yet (`publish = false`): the name `patina-seatbelt` cannot be taken back, so it
-  waits for the first release. Don't merge, tag or release unless asked.
-- Comment only the why. Update README.md when a fact, a flag or the JSON changes.
+- The window never waits: asking runs on a thread of its own and answers over a channel. A state is a word,
+  never a color. Embedded it never sets visuals; Patina owns the look. The inspector's buttons and the Fact
+  menu are built from `actions_for`, and an action is a line there; none changes a setting. A new fact
+  goes under a heading in `GROUPS`.
+- `App::embedded`, `logic`, `ui`, `menus`, `menu_action`, `take_links` (and the `Link` it returns) and
+  `show_search` are what Patina builds against: change them together with Patina. src/menu.rs keeps the
+  other apps' menu types field for field.
+- src/suite.rs is the Patina suite as an app on its own shows it, the same file in every app: change
+  it in all of them at once. Its window and entry are only in the standalone window, never embedded.
+- Patina's Publish apps puts the latest release on crates.io as `patina-seatbelt`. Don't tag or release
+  unless asked.
+- Comment only the why. Update README.md when a fact, an action, a flag or the JSON changes.

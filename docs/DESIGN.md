@@ -4,7 +4,7 @@
 brings its own protections and its own ways in. Nobody sees in one place which are on. Seatbelt is one
 page of settings as they are, each with what it means.
 
-Crate: `patina-seatbelt`. Programs: `seatbelt-cli` now, `seatbelt` when it has a window.
+Crate: `patina-seatbelt`. Programs: `seatbelt` (the window) and `seatbelt-cli`.
 
 ## What it reads
 
@@ -24,13 +24,14 @@ and knows a password can log in."
 
 ## Where it is now
 
-`seatbelt-cli`, a table or `--json`, fifteen facts. Each parser is tested on what
+A window, on its own and as a section of Patina, and `seatbelt-cli`, a table or `--json`: fifteen facts. Each parser is tested on what
 macOS 26.7.3 answered on a Mac. Read as an ordinary user: FileVault, the firewall and its stealth mode,
 Gatekeeper, System Integrity Protection, automatic updates and security responses, Remote Login,
 Screen Sharing, File Sharing and Remote Apple Events (from `launchctl print-disabled system`, which
 needs no administrator where `systemsetup` does), the guest account, automatic login, the
-administrators, and the remote-control apps in Applications. Not yet: Remote Management, AirDrop, the
-links, a window.
+administrators, and the remote-control apps in Applications. A way in that is on links to Relay,
+a remote-control app to Ignition and Relay. Not yet: Remote Management, AirDrop, and Redline for a
+remote-control app that is running.
 
 ## Rules
 
@@ -46,8 +47,6 @@ Inspect in Redline, Show in Ignition. In: Scout can list "Remote Login is on" ne
 
 ## Open questions
 
-1. Is this an app or a tab in Scout? Scout shows what stands out in what runs; this is how the Mac is
-   set. Different question, same reader.
-2. Some answers need an administrator (`fdesetup`, parts of `socketfilterfw`): say "ask as administrator
+1. Some answers need an administrator (`fdesetup`, parts of `socketfilterfw`): say "ask as administrator
    to see this" or leave them out?
-3. The name: Seatbelt is also the name of macOS's sandbox and of a Windows tool.
+2. The name: Seatbelt is also the name of macOS's sandbox and of a Windows tool.
