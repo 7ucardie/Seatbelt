@@ -337,14 +337,14 @@ pub fn disabled_services(text: &str) -> BTreeMap<String, bool> {
 }
 
 /// `dscl . -read /Groups/admin GroupMembership`: "GroupMembership: root alice". root is always
-/// there and is no account someone logs in with.
+/// there and is no account someone logs in with; neither is `_mbsetupuser`, macOS's own setup.
 pub fn admins(text: &str) -> Vec<String> {
     text.lines()
         .find_map(|line| line.strip_prefix("GroupMembership:"))
         .map(|names| {
             names
                 .split_whitespace()
-                .filter(|name| *name != "root")
+                .filter(|name| !["root", "_mbsetupuser"].contains(name))
                 .map(str::to_string)
                 .collect()
         })

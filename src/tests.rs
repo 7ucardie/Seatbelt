@@ -126,6 +126,11 @@ fn accounts_and_apps() {
         admins("GroupMembership: root alice bob\n"),
         ["alice", "bob"]
     );
+    // macOS 26 has its own setup account in the group; any other name with a _ is shown.
+    assert_eq!(
+        admins("GroupMembership: root alice _mbsetupuser _other\n"),
+        ["alice", "_other"]
+    );
     assert!(admins("No such key: GroupMembership\n").is_empty());
     let apps = [
         "TeamViewer.app",

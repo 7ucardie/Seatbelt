@@ -415,6 +415,7 @@ impl App {
         let mut clicked = None;
         TableBuilder::new(ui)
             .sense(egui::Sense::click())
+            .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
             .column(Column::auto().at_least(230.0))
             .column(Column::auto().at_least(70.0))
             .column(Column::remainder().clip(true))
@@ -428,6 +429,8 @@ impl App {
             .body(|body| {
                 body.rows(26.0, rows.len(), |mut row| match &rows[row.index()] {
                     Row::Heading(text) => {
+                        // Nothing to select here.
+                        row.set_hovered(false);
                         row.col(|ui| {
                             ui.strong(*text);
                         });
