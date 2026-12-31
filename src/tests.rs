@@ -89,6 +89,15 @@ fn what_cannot_be_asked_is_unknown_never_safe() {
     assert_eq!(flag(unset), State::Unknown);
     // The same error for automatic login means nobody is logged in automatically.
     assert_eq!(auto_login(unset), Some(None));
+    // macOS 27.2.1.
+    let unset_27 = "Error: Could not find key 'autoLoginUser' in domain 'com.apple.loginwindow'.\n";
+    assert_eq!(auto_login(unset_27), Some(None));
+    assert_eq!(flag(unset_27), State::Unknown);
+    // No settings at all says nothing about automatic login.
+    assert_eq!(
+        auto_login("Error: Domain 'com.apple.nosuchdomain' not found.\n"),
+        None
+    );
     assert_eq!(auto_login("runner\n"), Some(Some("runner".to_string())));
     assert_eq!(auto_login("something went wrong here"), None);
 }

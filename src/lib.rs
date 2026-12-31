@@ -308,10 +308,10 @@ pub fn flag(text: &str) -> State {
 }
 
 /// `defaults read … autoLoginUser`: the user's name, or an error when nobody is logged in
-/// automatically. None when the answer is neither.
+/// automatically, which macOS 27 words differently. None when the answer is neither.
 pub fn auto_login(text: &str) -> Option<Option<String>> {
     let text = text.trim();
-    if text.contains("does not exist") {
+    if text.contains("does not exist") || text.contains("Could not find key") {
         return Some(None);
     }
     let name = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
