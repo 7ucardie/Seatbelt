@@ -1,6 +1,6 @@
 [package]
 name = "patina-seatbelt"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.95"
 description = "Is this Mac's own protection on, and what is open? FileVault, the firewall, Gatekeeper, sharing and remote login as plain facts"
